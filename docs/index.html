@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MedReminder — Patient & Supervisor Portal</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>MedReminder</h1>
+        <div id="session-info" class="muted">Not signed in</div>
+      </div>
+      <div class="row">
+        <input id="api-base-input" type="text" style="width: 240px;" placeholder="http://127.0.0.1:8000" aria-label="API Base URL" />
+        <button id="save-api-btn" type="button">Set API</button>
+        <button id="logout-btn" type="button" class="hidden">Logout</button>
+      </div>
+    </header>
+
+    <!-- AUTH SECTION -->
+    <section id="auth-section" class="grid-2">
+      <div class="card">
+        <h2>Log In</h2>
+        <form id="login-form">
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required />
+          </div>
+          <button class="primary" type="submit">Log In</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Sign Up</h2>
+        <form id="signup-form">
+          <div class="field">
+            <label for="signup-name">Full Name</label>
+            <input id="signup-name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="signup-email">Email</label>
+            <input id="signup-email" type="email" required />
+          </div>
+          <div class="field">
+            <label for="signup-password">Password (min 8 chars)</label>
+            <input id="signup-password" type="password" minlength="8" required />
+          </div>
+          <div class="field">
+            <label for="signup-role">Role</label>
+            <select id="signup-role">
+              <option value="patient">Patient</option>
+              <option value="supervisor">Supervisor</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="signup-tz">Timezone (IANA)</label>
+            <input id="signup-tz" type="text" value="Asia/Beirut" required />
+          </div>
+          <button class="primary" type="submit">Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- APP SECTION -->
+    <section id="app-section" class="hidden">
+      <nav class="tabs" id="tabs-nav">
+        <button class="tab-btn active" data-tab="dashboard" type="button">Daily Dashboard</button>
+        <button class="tab-btn patient-only" data-tab="schedule" type="button">Permanent Schedule</button>
+        <button class="tab-btn" data-tab="supervisors" type="button">Supervisors</button>
+        <button class="tab-btn" data-tab="calendar" type="button">Calendar Reports</button>
+        <button class="tab-btn" data-tab="notifications" type="button">Notifications</button>
+      </nav>
+
+      <!-- DAILY DASHBOARD -->
+      <div id="tab-dashboard" class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+          <h2>Daily Medication Dashboard</h2>
+          <div class="row">
+            <select id="supervisor-patient-select" class="supervisor-only hidden" style="width: 220px;"></select>
+            <input id="dashboard-date" type="date" style="width: 170px;" />
+            <button id="refresh-dashboard-btn" type="button">Load</button>
+            <button id="generate-report-btn" type="button" class="patient-only">Generate Report Now</button>
+          </div>
+        </div>
+        <div id="dashboard-stats" class="stats"></div>
+        <div id="dashboard-list"></div>
+      </div>
+
+      <!-- PERMANENT SCHEDULE (PATIENT) -->
+      <div id="tab-schedule" class="grid-2 patient-only">
+        <div class="card">
+          <h2 id="med-form-title">Add Medication</h2>
+          <form id="med-form" enctype="multipart/form-data">
+            <input id="med-edit-id" type="hidden" />
+            <div class="field">
+              <label for="med-label">Medication Label (Required)</label>
+              <input id="med-label" type="text" required placeholder="e.g., Iron, Magnesium" />
+            </div>
+            <div class="field">
+              <label>Days of Week</label>
+              <div class="days-group" id="med-days-group">
+                <label class="day-chip"><input type="checkbox" value="0" /> Mon</label>
+                <label class="day-chip"><input type="checkbox" value="1" /> Tue</label>
+                <label class="day-chip"><input type="checkbox" value="2" /> Wed</label>
+                <label class="day-chip"><input type="checkbox" value="3" /> Thu</label>
+                <label class="day-chip"><input type="checkbox" value="4" /> Fri</label>
+                <label class="day-chip"><input type="checkbox" value="5" /> Sat</label>
+                <label class="day-chip"><input type="checkbox" value="6" /> Sun</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="med-time">Time of Day</label>
+              <input id="med-time" type="time" value="09:00" required />
+            </div>
+            <div class="field">
+              <label for="med-photo">Pill Photo (Optional — JPEG/PNG/WEBP, max 5 MB)</label>
+              <input id="med-photo" type="file" accept="image/jpeg,image/png,image/webp" />
+            </div>
+            <div class="row">
+              <button class="primary" type="submit">Save Medication</button>
+              <button id="med-cancel-edit-btn" type="button" class="hidden">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Permanent Schedule List</h2>
+          <div id="med-list"></div>
+        </div>
+      </div>
+
+      <!-- SUPERVISORS -->
+      <div id="tab-supervisors" class="grid-2">
+        <div class="card patient-only">
+          <h2>Available Supervisors</h2>
+          <div id="available-supervisors-list"></div>
+        </div>
+        <div class="card patient-only">
+          <h2>Subscribed Supervisors</h2>
+          <div id="subscribed-supervisors-list"></div>
+        </div>
+        <div class="card supervisor-only hidden" style="grid-column: 1 / -1;">
+          <h2>Patient Requests & Linked Patients</h2>
+          <div id="supervisor-requests-list"></div>
+        </div>
+      </div>
+
+      <!-- CALENDAR REPORTS -->
+      <div id="tab-calendar" class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+          <h2>Calendar Reports</h2>
+          <div class="row">
+            <select id="calendar-patient-select" class="supervisor-only hidden" style="width: 220px;"></select>
+            <input id="calendar-month" type="month" style="width: 170px;" />
+            <button id="load-calendar-btn" type="button">Load Month</button>
+          </div>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div id="tab-notifications" class="card">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+          <h2>Notifications</h2>
+          <button id="refresh-notifications-btn" type="button">Refresh</button>
+        </div>
+        <div id="notifications-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Virtual environments
+venv/
+.venv/
+
+# Secrets & local DB
+.env
+*.db
+*.sqlite3
+
+# Uploaded patient pill photos
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Python cache & pytest
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS / Editor
+.DS_Store
+.vscode/
