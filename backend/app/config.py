@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "MedReminder API"
     SECRET_KEY: str = "dev-secret-change-in-production"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
-    DATABASE_URL: str = "postgresql+asyncpg://postgres:secretpassword@localhost:5432/med_reminder"
+    DATABASE_URL: str = "postgresql+psycopg2://postgres:secretpassword@localhost:5432/med_reminder"
     ALLOWED_ORIGINS: str = (
         "https://nourfares-source.github.io,http://127.0.0.1:5500,http://localhost:5500"
     )
